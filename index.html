@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Third Party Fishes Collection in the Sea Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #1a2980, #26d0ce);
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .game-header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+        }
+        
+        .game-info {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .info-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .fish {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        
+        .fish:hover {
+            transform: scale(1.1);
+        }
+        
+        .third-party-fish {
+            width: 60px;
+            height: 40px;
+            background-color: #ff6b6b;
+            border-radius: 50% 10px 50% 10px;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+        }
+        
+        .third-party-fish::before {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 25px;
+            background-color: #ff6b6b;
+            right: -10px;
+            top: 7.5px;
+            border-radius: 0 50% 50% 0;
+        }
+        
+        .third-party-fish::after {
+            content: '👍';
+            position: absolute;
+            top: 5px;
+            left: 15px;
+            font-size: 20px;
+        }
+        
+        .ex-fish {
+            width: 60px;
+            height: 40px;
+            background-color: #9b59b6;
+            border-radius: 50% 10px 50% 10px;
+            box-shadow: 0 0 10px rgba(155, 89, 182, 0.7);
+        }
+        
+        .ex-fish::before {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 25px;
+            background-color: #9b59b6;
+            right: -10px;
+            top: 7.5px;
+            border-radius: 0 50% 50% 0;
+        }
+        
+        .ex-fish::after {
+            content: '💔';
+            position: absolute;
+            top: 5px;
+            left: 15px;
+            font-size: 20px;
+        }
+        
+        .bubbles {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            bottom: -50px;
+            animation: bubble-rise 8s infinite ease-in;
+            z-index: 1;
+        }
+        
+        @keyframes bubble-rise {
+            0% {
+                bottom: -50px;
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(20px);
+            }
+            100% {
+                bottom: 110%;
+                transform: translateX(-20px);
+            }
+        }
+        
+        .start-screen, .game-over-screen, .level-complete-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 200;
+        }
+        
+        .start-screen h1, .game-over-screen h1, .level-complete-screen h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .start-screen p, .game-over-screen p, .level-complete-screen p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: #26d0ce;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #1a9b9a;
+        }
+        
+        .timer-bar {
+            position: absolute;
+            top: 80px;
+            left: 0;
+            height: 10px;
+            background-color: #ff6b6b;
+            width: 100%;
+            z-index: 50;
+            transition: width 0.1s linear;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .sea-floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, #8B4513, transparent);
+            z-index: 5;
+        }
+        
+        .coral {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            height: 80px;
+            background-color: #ff7f50;
+            border-radius: 50% 50% 0 0;
+            z-index: 6;
+        }
+        
+        .seaweed {
+            position: absolute;
+            bottom: 0;
+            width: 15px;
+            height: 100px;
+            background: linear-gradient(to top, #2e8b57, #3cb371);
+            border-radius: 50% 50% 0 0;
+            transform-origin: bottom center;
+            animation: sway 4s infinite ease-in-out;
+            z-index: 6;
+        }
+        
+        @keyframes sway {
+            0%, 100% {
+                transform: rotate(-5deg);
+            }
+            50% {
+                transform: rotate(5deg);
+            }
+        }
+        
+        .timer-display {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="info-item">Level: <span id="level">1</span></div>
+                <div class="info-item">Score: <span id="score">0</span></div>
+                <div class="info-item">Lives: <span id="lives">3</span></div>
+                <div class="info-item">Fishes Left: <span id="fishes-left">10</span></div>
+            </div>
+            <div class="info-item timer-display">Time: <span id="timer">10:00</span></div>
+        </div>
+        
+        <div class="timer-bar" id="timer-bar"></div>
+        
+        <div class="game-area" id="game-area">
+            <div class="sea-floor"></div>
+        </div>
+        
+        <div class="start-screen" id="start-screen">
+            <h1>Third Party Fishes Collection in the Sea Game</h1>
+            <p>Click all the third party fishes (jowas) to collect them! Avoid the ex fishes or you'll lose a life! You have 600 seconds (10 minutes) per level to collect all the third party fishes. Move on from your exes by collecting as many third party fishes as you can!</p>
+            <button id="start-button">Start Game</button>
+        </div>
+        
+        <div class="game-over-screen hidden" id="game-over-screen">
+            <h1>Game Over!</h1>
+            <p id="game-over-message">You couldn't move on from your exes!</p>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <button id="restart-button">Play Again</button>
+        </div>
+        
+        <div class="level-complete-screen hidden" id="level-complete-screen">
+            <h1>Level Complete!</h1>
+            <p id="level-complete-message">Great job! You've collected all the third party fishes!</p>
+            <p>Current Score: <span id="current-score">0</span></p>
+            <button id="next-level-button">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let level = 1;
+        let score = 0;
+        let lives = 3;
+        let fishesCollected = 0;
+        let totalFishesNeeded = 10;
+        let timeLeft = 600; // Changed to 600 seconds (10 minutes)
+        let gameActive = false;
+        let timerInterval;
+        let fishSpawnInterval;
+        let speechSynthesis = window.speechSynthesis;
+        
+        // DOM elements
+        const gameArea = document.getElementById('game-area');
+        const levelDisplay = document.getElementById('level');
+        const scoreDisplay = document.getElementById('score');
+        const livesDisplay = document.getElementById('lives');
+        const fishesLeftDisplay = document.getElementById('fishes-left');
+        const timerDisplay = document.getElementById('timer');
+        const timerBar = document.getElementById('timer-bar');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const levelCompleteScreen = document.getElementById('level-complete-screen');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const nextLevelButton = document.getElementById('next-level-button');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const currentScoreDisplay = document.getElementById('current-score');
+        
+        // Sound effects (using Web Audio API to generate simple sounds)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.3;
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playCollectSound() {
+            playSound(523.25, 0.2); // C5 note
+            setTimeout(() => playSound(659.25, 0.2), 100); // E5 note
+            setTimeout(() => playSound(783.99, 0.3), 200); // G5 note
+        }
+        
+        function playExSound() {
+            playSound(220, 0.5); // A3 note
+            setTimeout(() => playSound(110, 0.5), 200); // A2 note
+        }
+        
+        function playGameOverSound() {
+            playSound(196, 0.5); // G3 note
+            setTimeout(() => playSound(174.61, 0.5), 200); // F3 note
+            setTimeout(() => playSound(146.83, 0.8), 400); // D3 note
+        }
+        
+        function playLevelCompleteSound() {
+            playSound(523.25, 0.2); // C5 note
+            setTimeout(() => playSound(659.25, 0.2), 200); // E5 note
+            setTimeout(() => playSound(783.99, 0.2), 400); // G5 note
+            setTimeout(() => playSound(1046.50, 0.5), 600); // C6 note
+        }
+        
+        // Format time as MM:SS
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // AI voice function
+        function speak(text) {
+            if (speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.2;
+                utterance.pitch = 1.0;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Create sea decorations
+        function createSeaDecorations() {
+            // Create corals
+            for (let i = 0; i < 10; i++) {
+                const coral = document.createElement('div');
+                coral.className = 'coral';
+                coral.style.left = `${Math.random() * 100}%`;
+                coral.style.height = `${40 + Math.random() * 60}px`;
+                coral.style.backgroundColor = `hsl(${Math.random() * 60 + 10}, 70%, 50%)`;
+                gameArea.appendChild(coral);
+            }
+            
+            // Create seaweed
+            for (let i = 0; i < 15; i++) {
+                const seaweed = document.createElement('div');
+                seaweed.className = 'seaweed';
+                seaweed.style.left = `${Math.random() * 100}%`;
+                seaweed.style.height = `${60 + Math.random() * 80}px`;
+                seaweed.style.animationDelay = `${Math.random() * 4}s`;
+                seaweed.style.animationDuration = `${3 + Math.random() * 3}s`;
+                gameArea.appendChild(seaweed);
+            }
+            
+            // Create bubbles
+            for (let i = 0; i < 20; i++) {
+                createBubble();
+            }
+        }
+        
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubbles';
+            bubble.style.left = `${Math.random() * 100}%`;
+            bubble.style.width = bubble.style.height = `${5 + Math.random() * 15}px`;
+            bubble.style.animationDuration = `${5 + Math.random() * 10}s`;
+            bubble.style.opacity = `${0.2 + Math.random() * 0.3}`;
+            gameArea.appendChild(bubble);
+            
+            // Remove bubble after animation completes and create a new one
+            setTimeout(() => {
+                bubble.remove();
+                createBubble();
+            }, 5000 + Math.random() * 10000);
+        }
+        
+        // Create fish
+        function createFish() {
+            if (!gameActive) return;
+            
+            const fish = document.createElement('div');
+            const isThirdParty = Math.random() > 0.3; // 70% chance for third party fish
+            
+            fish.className = isThirdParty ? 'fish third-party-fish' : 'fish ex-fish';
+            
+            // Random position
+            fish.style.left = `${Math.random() * (gameArea.offsetWidth - 60)}px`;
+            fish.style.top = `${100 + Math.random() * (gameArea.offsetHeight - 200)}px`;
+            
+            // Add click event
+            fish.addEventListener('click', () => {
+                if (!gameActive) return;
+                
+                if (isThirdParty) {
+                    // Collected a third party fish
+                    fishesCollected++;
+                    score += 10;
+                    updateDisplay();
+                    playCollectSound();
+                    
+                    // AI voice feedback
+                    if (fishesCollected % 5 === 0) {
+                        speak(`Great! You've collected ${fishesCollected} third party fishes!`);
+                    }
+                    
+                    // Remove fish
+                    fish.remove();
+                    
+                    // Check if level complete
+                    if (fishesCollected >= totalFishesNeeded) {
+                        levelComplete();
+                    }
+                } else {
+                    // Clicked on an ex fish
+                    lives--;
+                    updateDisplay();
+                    playExSound();
+                    
+                    // AI voice feedback
+                    speak("Ouch! That's your ex! Move on!");
+                    
+                    // Remove fish
+                    fish.remove();
+                    
+                    // Check if game over
+                    if (lives <= 0) {
+                        gameOver();
+                    }
+                }
+            });
+            
+            gameArea.appendChild(fish);
+            
+            // Remove fish after some time if not clicked
+            setTimeout(() => {
+                if (fish.parentNode) {
+                    fish.remove();
+                }
+            }, 3000);
+        }
+        
+        // Update display
+        function updateDisplay() {
+            levelDisplay.textContent = level;
+            scoreDisplay.textContent = score;
+            livesDisplay.textContent = lives;
+            fishesLeftDisplay.textContent = totalFishesNeeded - fishesCollected;
+            timerDisplay.textContent = formatTime(timeLeft);
+            timerBar.style.width = `${(timeLeft / 600) * 100}%`; // Updated for 600 seconds
+        }
+        
+        // Start timer
+        function startTimer() {
+            timeLeft = 600; // Set to 600 seconds (10 minutes)
+            updateDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (fishesCollected < totalFishesNeeded) {
+                        // Time's up but not all fishes collected
+                        lives--;
+                        updateDisplay();
+                        speak("Time's up! Move on faster!");
+                        
+                        if (lives <= 0) {
+                            gameOver();
+                        } else {
+                            // Try again
+                            setTimeout(() => {
+                                resetLevel();
+                                startLevel();
+                            }, 1500);
+                        }
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Start spawning fishes
+        function startSpawningFishes() {
+            // Clear any existing interval
+            if (fishSpawnInterval) {
+                clearInterval(fishSpawnInterval);
+            }
+            
+            // Spawn fishes based on level
+            const spawnRate = Math.max(300, 1000 - (level * 10)); // Faster spawning as level increases
+            
+            fishSpawnInterval = setInterval(() => {
+                if (gameActive) {
+                    createFish();
+                }
+            }, spawnRate);
+        }
+        
+        // Start level
+        function startLevel() {
+            gameActive = true;
+            fishesCollected = 0;
+            totalFishesNeeded = level * 10;
+            updateDisplay();
+            
+            // AI voice for level start
+            speak(`Level ${level}! Collect ${totalFishesNeeded} third party fishes in 10 minutes!`);
+            
+            startTimer();
+            startSpawningFishes();
+        }
+        
+        // Reset level
+        function resetLevel() {
+            // Remove all fishes
+            const fishes = document.querySelectorAll('.fish');
+            fishes.forEach(fish => fish.remove());
+            
+            // Clear intervals
+            clearInterval(timerInterval);
+            clearInterval(fishSpawnInterval);
+        }
+        
+        // Level complete
+        function levelComplete() {
+            gameActive = false;
+            resetLevel();
+            
+            playLevelCompleteSound();
+            
+            // Bonus points for time left
+            score += timeLeft * 5;
+            updateDisplay();
+            
+            // Show level complete screen
+            currentScoreDisplay.textContent = score;
+            levelCompleteScreen.classList.remove('hidden');
+            
+            // AI voice for level complete
+            speak(`Level ${level} complete! You're moving on!`);
+        }
+        
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            resetLevel();
+            
+            playGameOverSound();
+            
+            // Show game over screen
+            finalScoreDisplay.textContent = score;
+            gameOverScreen.classList.remove('hidden');
+            
+            // AI voice for game over
+            speak("Game over! You couldn't move on from your exes!");
+        }
+        
+        // Start game
+        function startGame() {
+            level = 1;
+            score = 0;
+            lives = 3;
+            
+            startScreen.classList.add('hidden');
+            updateDisplay();
+            startLevel();
+        }
+        
+        // Next level
+        function nextLevel() {
+            level++;
+            levelCompleteScreen.classList.add('hidden');
+            updateDisplay();
+            startLevel();
+        }
+        
+        // Restart game
+        function restartGame() {
+            gameOverScreen.classList.add('hidden');
+            startGame();
+        }
+        
+        // Event listeners
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', restartGame);
+        nextLevelButton.addEventListener('click', nextLevel);
+        
+        // Initialize game
+        createSeaDecorations();
+        updateDisplay();
+    </script>
+</body>
+</html>
